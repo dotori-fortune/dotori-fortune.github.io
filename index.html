@@ -603,6 +603,49 @@
   .toast-icon { flex: none; width: 20px; height: 24px; }
   .toast-close { flex: none; padding: 0; font: inherit; font-size: 22px; color: var(--ink-soft); background: none; border: 0; cursor: pointer; }
   .toast-close:focus-visible { outline: var(--px) dashed var(--acorn); }
+  /* 공유 버튼보다 덜 눌리는 놀이라 버튼 줄 아래 글자로만 둔다. */
+  .text-link {
+    flex-basis: 100%;
+    font: inherit;
+    color: var(--ink-soft);
+    background: none;
+    border: 0;
+    padding: var(--gap-s);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .text-link:hover { color: var(--ink); }
+  .text-link:focus-visible { outline: var(--px) dashed var(--acorn); outline-offset: 4px; }
+  .dex {
+    --dex-pic: 64px;
+    width: min(560px, calc(100% - 2 * var(--gap-m)));
+    max-height: calc(100% - 2 * var(--gap-l));
+    padding: var(--gap-l) var(--gap-m);
+    color: var(--ink);
+    background: var(--paper);
+  }
+  .dex::backdrop { background: rgb(0 0 0 / .45); }
+  .dex h2 { font-family: var(--font-mid); font-weight: 400; font-size: 22px; margin: 0; text-align: center; }
+  .dex h2:focus { outline: none; }
+  .dex-count { margin: var(--gap-s) 0 var(--gap-m); text-align: center; color: var(--ink-soft); }
+  .dex-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--dex-pic) + 2 * var(--gap-s)), 1fr));
+    gap: var(--gap-s);
+  }
+  .dex-grid li { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-size: 13px; line-height: 1.3; }
+  .dex-grid canvas { width: var(--dex-pic); height: var(--dex-pic); image-rendering: pixelated; border-bottom: 3px solid var(--r); }
+  .dex-grid .unmet canvas { filter: brightness(0); opacity: .25; border-bottom-color: var(--border); }
+  .dex-grid .unmet span { color: var(--ink-soft); }
+  .dex-grid li.normal { --r: var(--r-normal); }
+  .dex-grid li.rare { --r: var(--r-rare); }
+  .dex-grid li.epic { --r: var(--r-epic); }
+  .dex-grid li.unique { --r: var(--r-unique); }
+  .dex .actions { margin-top: var(--gap-l); }
   .install-guide {
     width: min(340px, calc(100% - 2 * var(--gap-l)));
     padding: var(--gap-l);
@@ -673,6 +716,24 @@
     text-wrap: pretty;
   }
 
+  /* 숲 친구: 그림은 무대 안 쪼개진 반쪽 아래 층에 서고, 이름은 무대 바로 밑 말풍선에 든다. */
+  :root { --r-normal: #6A8840; --r-rare: #3F6FA8; --r-epic: #7A4FB0; --r-unique: #B07D1C; --burst: #FFE58A; }
+  .friend.normal, .friend-rise.normal { --r: var(--r-normal); }
+  .friend.rare, .friend-rise.rare { --r: var(--r-rare); }
+  .friend.epic, .friend-rise.epic { --r: var(--r-epic); }
+  .friend.unique, .friend-rise.unique { --r: var(--r-unique); }
+  /* 친구가 곧 도토리라 따로 솟지 않는다. 공유 그림이 얼굴을 이 캔버스에서 가져간다. */
+  .friend-rise { display: none; }
+  .friend-rise canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .friend-rise .burst { position: absolute; inset: -40%; border-radius: 50%; background: repeating-conic-gradient(var(--burst) 0 15deg, transparent 15deg 30deg); opacity: 0; }
+  /* 말풍선은 무대 아래쪽 땅 띠 위에 올려 공유 버튼을 덜 밀어낸다. */
+  .friend { --friend-tuck: 20px; position: relative; z-index: 3; width: max-content; margin: calc(-1 * var(--friend-tuck) - var(--gap-m)) auto var(--gap-m); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .friend[hidden], .endless .friend, .endless .friend-rise { display: none; }
+  .friend h2 { position: relative; margin: 0; padding: 4px 12px; font-family: var(--font-mid); font-weight: 400; font-size: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 3px var(--border); }
+  .friend h2::before { content: ""; position: absolute; left: 50%; top: -9px; width: 12px; height: 6px; margin-left: -6px; background: var(--border); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+  .friend-tier { display: inline-block; margin-right: 6px; padding: 0 6px; font-family: var(--font-mid); color: var(--paper); background: var(--r); }
+  .friend-line { display: none; color: var(--ink); }
+
   /* 다 깬 뒤에는 안내 문구를 걷고, 넓은 화면에서는 도토리와 점괘를 나란히 둔다. */
   .done .lead, .done .legend { display: none; }
   @media (min-width: 960px) {
@@ -680,12 +741,13 @@
       max-width: 1120px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-areas: "title title" "stage result" "roll actions" "note note";
+      grid-template-areas: "title title" "stage result" "friend result" "roll actions" "note note";
       column-gap: 48px;
       align-content: center;
     }
     .done h1 { grid-area: title; }
     .done .stage { grid-area: stage; width: 100%; height: 100%; margin: 0; align-self: center; }
+    .done .friend { grid-area: friend; margin-top: var(--gap-s); }
     .done .roll { grid-area: roll; margin-top: var(--gap-m); align-self: start; }
     .done .result { grid-area: result; margin-top: 0; }
     .done .actions { grid-area: actions; }
@@ -699,7 +761,8 @@
   }
   /* 키 작은 휴대폰은 점괘와 공유 버튼을 한 화면에 담으려고 쪼개진 도토리를 걷는다. */
   @media (max-width: 959px) and (max-height: 820px) {
-    .done .stage { display: none; }
+    .done .stage, .done .friend { display: none; }
+    .done .friend-line { display: block; }
     .done h1 { font-size: 30px; margin-bottom: 0; }
     .done main { padding-bottom: var(--gap-m); }
   }
@@ -713,6 +776,9 @@
   <p class="endless-hud" id="endless-hud" hidden aria-live="polite"></p>
 
   <div class="stage" id="stage" aria-hidden="true"></div>
+  <section class="friend" id="friend" hidden aria-live="polite">
+    <h2><span class="friend-tier" id="friend-tier"></span><span id="friend-name"></span></h2>
+  </section>
 
   <div class="gauge pixel-box" id="gauge" aria-hidden="true">
     <div class="zone good"></div>
@@ -733,7 +799,7 @@
     <div class="result-main">
       <div class="strip"><div class="strip-head">점괘</div><div class="strip-grade" id="grade"></div></div>
       <div>
-        <p class="result-date"><span id="result-date"></span><span class="result-type" id="result-type"></span></p>
+        <p class="result-date"><span id="result-date"></span><span class="result-type" id="result-type"></span><span class="friend-line" id="friend-line"></span></p>
         <h2 id="title"></h2>
         <p id="body"></p>
       </div>
@@ -746,10 +812,11 @@
   </section>
 
   <div class="actions" id="actions" hidden>
-    <button class="tool endless-go pixel-box" id="endless-start" type="button">무한 도토리 깨기</button>
+    <button class="tool endless-go pixel-box" id="dex-open" type="button">숲 친구 도감</button>
     <button class="tool kakao pixel-box" id="share-kakao" type="button" hidden>카카오톡 공유</button>
     <button class="tool pixel-box" id="save-img" type="button">이미지 저장</button>
     <button class="tool pixel-box" id="copy-link" type="button" hidden>링크 복사</button>
+    <button class="text-link" id="endless-start" type="button">무한 도토리 깨기</button>
   </div>
   <p class="share-note" id="share-note" aria-live="polite"></p>
 
@@ -782,6 +849,12 @@
   <p class="plant-lead" id="plant-lead"></p>
   <button class="tool endless-go pixel-box plant-go" id="plant-go" type="button" hidden>홈 화면에 심기</button>
 </main>
+<dialog class="dex pixel-box" id="dex" aria-labelledby="dex-title">
+  <h2 id="dex-title" tabindex="-1" autofocus>숲 친구 도감</h2>
+  <p class="dex-count" id="dex-count"></p>
+  <ul class="dex-grid" id="dex-grid"></ul>
+  <form class="actions" method="dialog"><button class="tool pixel-box">닫기</button></form>
+</dialog>
 <dialog class="install-guide pixel-box" id="install-guide">
   <h2>홈 화면에 추가하기</h2>
   <ol id="guide-ios">
@@ -795,15 +868,18 @@
   <form class="actions" method="dialog"><button class="tool pixel-box">닫기</button></form>
 </dialog>
 
+<script src="friends.js"></script>
 <script>
 const PX = 4;
 const GRID_W = 20, GRID_H = 24;
 // 반쪽의 회전축 열. 바깥 끝에서 4칸 안쪽이라 누웠을 때 바닥선이 같은 행에 온다.
 const PIVOT_L = 4, PIVOT_R = GRID_W - 4, PIVOT_Y = 12;
 // 누운 두 반쪽의 금 간 끝이 가운데에서 2칸씩 떨어지게 미는 거리.
-const SPLIT_DX = GRID_W / 2 + 2 - (PIVOT_R - PIVOT_Y), SPLIT_DY = 7;
+// 반쪽 사이에 친구가 설 자리. 친구 그림 너비(칸)와 반쪽마다 더 미는 칸 수다.
+const FRIEND_CELLS = 13, FRIEND_GAP = 3;
+const SPLIT_DX = GRID_W / 2 + 2 + FRIEND_GAP - (PIVOT_R - PIVOT_Y), SPLIT_DY = 7;
 // 쪼개진 두 반쪽과 그림자가 차지하는 너비(칸 수). 이 너비가 무대에 들어가는 한 가장 큰 칸 크기를 쓴다.
-const SPLIT_SPAN_CELLS = 52;
+const SPLIT_SPAN_CELLS = 52 + 2 * FRIEND_GAP;
 const CELL_MIN = 6, CELL_MAX = 14;
 // 무대 높이 = 칸 수 × CELL + 여백. 깨기 전에는 도토리 전체, 깬 뒤에는 누운 반쪽과 쪽지만 들어가면 된다.
 const STAGE_FIT = { whole: { rows: GRID_H, extra: 88 }, split: { rows: 11, extra: 160 }, splitCompact: { rows: 11, extra: 40 } };
@@ -1208,17 +1284,26 @@ const crackX = y => GRID_W / 2 - 1 + (Math.floor(y / 3) % 2);
 
 // 금 자리는 양쪽 모두 외곽선이 되고, 그 바로 옆 칸은 속살(모자 쪽은 그늘색)로 칠한다.
 function halfGrid(whole, left) {
-  const g = emptyGrid();
+  const ox = whole.ox ?? 0, g = whole.map(row => row.map(() => null));
+  g.ox = ox;
   whole.forEach((row, y) => row.forEach((c, x) => {
     if (!c) return;
-    const cx = crackX(y);
+    const cx = crackX(y) + ox;
     if (x === cx) { g[y][x] = "O"; return; }
     if (left ? x > cx : x < cx) return;
     const edge = x === (left ? cx - 1 : cx + 1);
-    g[y][x] = edge && c !== "O" ? (c[0] === "A" || c === "H" ? "I" : "C3") : c;
+    const inner = c[0] === "#" ? (c === FF.LINE ? c : "I") : c[0] === "A" || c === "H" ? "I" : "C3";
+    g[y][x] = edge && c !== "O" ? inner : c;
   }));
   return g;
 }
+// 친구 그림은 도토리 칸보다 넓어 좌우로 PAD 칸씩 넘친다. 밑줄은 앱 도토리와 같은 줄에 온다.
+function friendAcorn(key) {
+  const g = FF.grid(key);
+  g.ox = FF.PAD;
+  return g;
+}
+const fillOf = c => c[0] === "#" ? c : `var(${COLORS[c]})`;
 
 function svgEl(w, h, cls) {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -1241,11 +1326,11 @@ function gridSvg(grid, cls) {
   const svg = svgEl(SPRITE_W, SPRITE_H, cls);
   grid.forEach((row, y) => {
     let x = 0;
-    while (x < GRID_W) {
+    while (x < row.length) {
       const c = row[x];
       let run = 1;
       while (c && row[x + run] === c) run++;
-      if (c) addRect(svg, x * CELL, y * CELL, run * CELL, CELL, `var(${COLORS[c]})`);
+      if (c) addRect(svg, (x - (grid.ox ?? 0)) * CELL, y * CELL, run * CELL, CELL, fillOf(c));
       x += run;
     }
   });
@@ -1424,7 +1509,7 @@ const acornLeft = () => snap(stage.clientWidth / 2 - SPRITE_W / 2, CELL);
 const acornTop = () => baseY() - SPRITE_H + CELL;
 // 반쪽이 누우면 금 간 면이 위를 보도록 돈다.
 const splitFinal = side => `translate(${side * SPLIT_DX * CELL}px, ${SPLIT_DY * CELL}px) rotate(${side * 90}deg)`;
-const lyingShadow = () => [Math.round(23 * CELL / PX), 14.5 * CELL];
+const lyingShadow = () => [Math.round(23 * CELL / PX), (14.5 + FRIEND_GAP) * CELL];
 
 function setShadows(list) {
   shadows.forEach(s => s.remove());
@@ -1443,7 +1528,7 @@ function drawCrack(level) {
   crackSvg.replaceChildren();
   if (!level) return;
   const [from, to] = CRACK_ROWS[Math.min(level, CRACK_ROWS.length - 1)];
-  for (let y = from; y <= to; y++) if (WHOLE[y][crackX(y)]) addRect(crackSvg, crackX(y) * CELL, y * CELL, CELL, CELL, "var(--outline)");
+  for (let y = from; y <= to; y++) if (WHOLE[y]?.[crackX(y) + (WHOLE.ox ?? 0)]) addRect(crackSvg, crackX(y) * CELL, y * CELL, CELL, CELL, "var(--outline)");
 }
 
 function layoutAcorn() {
@@ -1793,7 +1878,7 @@ function todayKey(d = new Date()) {
 // 저장소가 막힌 환경(시크릿 창 등)에서는 저장 없이 그냥 깬다.
 function loadToday() {
   try {
-    if (location.hash === "#reset") [STORE_KEY, INSTALL_KEY].forEach(k => localStorage.removeItem(k));
+    if (location.hash === "#reset") [STORE_KEY, INSTALL_KEY, COMING_KEY].forEach(k => localStorage.removeItem(k));
     const saved = JSON.parse(localStorage.getItem(STORE_KEY));
     return saved?.date === todayKey() && Number.isInteger(saved.fortune) ? saved : null;
   } catch { return null; }
@@ -1834,6 +1919,8 @@ async function hit() {
 
   if (hp >= acornType.hp) {
     today = { date: todayKey(), fortune: dayFortune(), lucky: pick([...LUCKY, ...SEASON_LUCKY[SEASON]]), careful: pick([...CAREFUL, ...SEASON_CAREFUL[SEASON]]), taps, type: acornType.id };
+    today.friend = comingFriend();
+    meetFriend(today.friend);
     saveToday(today);
     lockButton();
     fillSlip();
@@ -1876,6 +1963,108 @@ function skillLabel(n) {
   return "끈기왕";
 }
 
+/* ---------- 숲 친구 ---------- */
+
+// 등급을 먼저 뽑고 그 안에서 고르게 고른다. 유니크는 황금 도토리 날에만 나온다.
+const TIER_ODDS = { normal: 68, rare: 22, epic: 10 };
+const FRIEND_SEASON = ["겨울", "겨울", "봄", "봄", "봄", "여름", "여름", "여름", "가을", "가을", "가을", "겨울"];
+const FRIENDS_KEY = "acorn-friends";
+
+const josa = (word, withFinal, without) => { const n = word.charCodeAt(word.length - 1) - 0xAC00; return n >= 0 && n % 28 ? withFinal : without; };
+
+function pickTier(rnd) {
+  if (isGolden()) return "unique";
+  let r = rnd() * 100;
+  for (const [tier, odds] of Object.entries(TIER_ODDS)) if ((r -= odds) < 0) return tier;
+  return "normal";
+}
+
+function pickFriend(rnd = Math.random) {
+  const tier = pickTier(rnd), season = FRIEND_SEASON[new Date().getMonth()];
+  const pool = FF.FRIENDS.filter(([, rarity, only]) => rarity === tier && (!only || only === season));
+  return pool[Math.floor(rnd() * pool.length)][4];
+}
+// 깨기 전 도토리가 이미 친구 모습이어야 하므로 미리 뽑아 두고, 새로 고쳐도 같은 친구가 나오게 저장한다.
+const COMING_KEY = "acorn-coming";
+function comingFriend() {
+  if (today?.friend) return today.friend;
+  const saved = loadJson(COMING_KEY);
+  if (saved?.date === todayKey()) return saved.key;
+  const key = pickFriend();
+  saveJson(COMING_KEY, { date: todayKey(), key });
+  return key;
+}
+const dayAcorn = () => friendAcorn(comingFriend());
+
+function todayFriend() {
+  const f = FF.FRIENDS.find(([, , , , key]) => key === today?.friend);
+  return f && { name: f[0], rarity: f[1], key: f[4] };
+}
+
+// 도감에 쓸 만난 친구 목록. 처음 만난 날만 남긴다.
+function meetFriend(key) {
+  const met = loadJson(FRIENDS_KEY) ?? {};
+  if (!met[key]) saveJson(FRIENDS_KEY, { ...met, [key]: todayKey() });
+}
+
+// 친구 그림은 무대 안 반쪽(.acorn) 아래 층에 두어 벌어진 틈 사이로 보이게 한다.
+function friendSprite() {
+  const f = todayFriend();
+  let w = stage.querySelector(".friend-rise");
+  if (!w) { w = document.createElement("div"); w.innerHTML = '<span class="burst"></span>'; stage.append(w); }
+  if (w.dataset.key !== f.key) {
+    w.querySelector("canvas")?.remove();
+    const c = document.createElement("canvas");
+    FF.drawSprite(c, f.key);
+    w.append(c);
+    w.dataset.key = f.key;
+  }
+  w.className = "friend-rise " + f.rarity;
+  return w;
+}
+
+function placeFriend() {
+  const w = stage.querySelector(".friend-rise");
+  if (!w) return;
+  const size = FRIEND_CELLS * CELL;
+  w.style.width = w.style.height = size + "px";
+  w.style.transform = `translate(${snap(stage.clientWidth / 2 - size / 2)}px, ${baseY() - size}px)`;
+}
+
+// 못 만난 친구는 그림을 까맣게 덮고 이름을 감춘다. 그림은 처음 열 때 한 번만 그린다.
+function openDex() {
+  const met = loadJson(FRIENDS_KEY) ?? {}, list = $("dex-grid");
+  if (!list.children.length) list.append(...FF.FRIENDS.map(([, rarity, , , key]) => {
+    const li = document.createElement("li"), pic = document.createElement("canvas");
+    li.dataset.key = key;
+    FF.drawSprite(pic, key);
+    li.append(pic, document.createElement("span"));
+    return li;
+  }));
+  for (const li of list.children) {
+    const [name, rarity, , intro] = FF.FRIENDS.find(f => f[4] === li.dataset.key), seen = met[li.dataset.key];
+    li.className = rarity + (seen ? "" : " unmet");
+    li.lastChild.textContent = seen ? name : "???";
+    li.title = seen ? intro : "아직 못 만났어요";
+  }
+  $("dex-count").textContent = `${FF.FRIENDS.length}마리 중 ${FF.FRIENDS.filter(f => met[f[4]]).length}마리를 만났어요`;
+  $("dex").showModal();
+}
+
+function showFriend() {
+  // 친구가 생기기 전에 깬 날은 다시 열 때 한 번 뽑아 둔다.
+  if (!today.friend) { today.friend = comingFriend(); meetFriend(today.friend); saveToday(today); }
+  const f = todayFriend();
+  friendSprite();
+  placeFriend();
+  const box = $("friend");
+  box.className = "friend " + f.rarity;
+  $("friend-name").textContent = `${f.name}${josa(f.name, "이에요", "예요")}`;
+  $("friend-tier").textContent = FF.RARITY[f.rarity];
+  $("friend-line").textContent = `숲 친구 ${f.name}`;
+  box.hidden = false;
+}
+
 function showResult({ fortune, lucky, careful, taps }) {
   const [grade, title, body] = FORTUNES[fortune];
   document.getElementById("result-date").textContent = dateLabel(today.date);
@@ -1890,6 +2079,7 @@ function showResult({ fortune, lucky, careful, taps }) {
   document.getElementById("careful").textContent = careful;
   document.body.classList.add("done");
   document.getElementById("result").hidden = false;
+  showFriend();
   document.getElementById("actions").hidden = false;
   setupShare();
   if (isGolden()) startFireworks();
@@ -2121,6 +2311,8 @@ function exitEndless() {
   $("endless-over").hidden = $("endless-hud").hidden = true;
   rollBtn.hidden = false;
   setAcornType(acornById(today.type));
+  useAcorn(dayAcorn());
+  sizeAcorn();
   showToday();
 }
 
@@ -2266,7 +2458,7 @@ function cardCanvas() {
   };
   const drawGrid = (grid, ox, oy) => grid.forEach((row, y) => row.forEach((k, x) => {
     if (!k) return;
-    g.fillStyle = v(COLORS[k]); g.fillRect(ox + x * c, oy + y * c, c, c);
+    g.fillStyle = k[0] === "#" ? k : v(COLORS[k]); g.fillRect(ox + (x - (grid.ox ?? 0)) * c, oy + y * c, c, c);
   }));
   // 무대 바닥과 같은 타원. 아랫변 y 를 돌려준다.
   const drawGround = top => {
@@ -2371,7 +2563,8 @@ async function renderCard() {
   const factLines = facts.map(([, val]) => wrapLines(g, val, inner - LABEL_W));
   const stripH = stripHeight(STRIP_W, 72, [...grade].length, 184, 32) + 2 * B;
   const textH = LH + 16 + titleLines.length * 84 + 16 + bodyLines.length * LH;
-  const topH = Math.max(stripH, textH);
+  const friend = todayFriend(), FRIEND_PIC = 26 * 8;
+  const topH = Math.max(stripH, textH + (friend ? FRIEND_PIC : 0));
   const cardH = IN + topH + 48 + B + 40 + factLines.reduce((n, l) => n + l.length, 0) * LH + IN;
   pixelBox(PAD, y, W - 2 * PAD, cardH, v("--paper"), v("--border"), v("--drop"));
 
@@ -2382,6 +2575,19 @@ async function renderCard() {
   titleLines.forEach(l => { text(l, textX, ty, "66px Galmuri11", v("--ink")); ty += 84; });
   ty += 16;
   bodyLines.forEach(l => { text(l, textX, ty, "36px Galmuri9", v("--ink")); ty += LH; });
+  if (friend) {
+    const unique = friend.rarity === "unique", PIC = FRIEND_PIC;
+    const px = left + inner - PIC, py = cy + topH - PIC;
+    if (unique) {
+      g.fillStyle = v("--crown");
+      for (let r = 0; r < 8; r++) { g.save(); g.translate(px + PIC / 2, py + PIC / 2); g.rotate(r * Math.PI / 4); g.fillRect(-B, -PIC / 2 - 2 * B, 2 * B, 4 * B); g.restore(); }
+    }
+    g.imageSmoothingEnabled = false;
+    g.drawImage(stage.querySelector(".friend-rise canvas"), px, py, PIC, PIC);
+    const lx = px - (unique ? 5 * B : 16), tierColor = unique ? v("--crown") : v("--ink-soft");
+    text(FF.RARITY[friend.rarity] + " 친구", lx, py + PIC - LH - 52, "36px Galmuri9", tierColor, "right");
+    text(friend.name, lx, py + PIC - 52, "44px Galmuri11", v("--ink"), "right");
+  }
   cy += topH + 48;
   g.fillStyle = v("--ink-soft");
   for (let x = left; x < left + inner; x += 2 * B) g.fillRect(x, cy, B, B);
@@ -2542,12 +2748,12 @@ async function kakaoShare() {
     const file = new File([await new Promise(r => cv.toBlob(r, "image/png"))], cardFileName(), { type: "image/png" });
     const up = await K.Share.uploadImage({ file: [file] });
     const link = { mobileWebUrl: shareUrl(), webUrl: shareUrl() };
-    const [grade, title] = FORTUNES[today.fortune];
+    const [grade, title] = FORTUNES[today.fortune], friend = todayFriend();
     K.Share.sendDefault({
       objectType: "feed",
       content: {
-        title: `오늘의 도토리 점괘 '${grade}'`,
-        description: `${title}. ${today.taps}번 만에 깼어요.`,
+        title: friend?.rarity === "unique" ? `천운의 날, ${friend.name}${josa(friend.name, "을", "를")} 만났어요` : `오늘의 도토리 점괘 '${grade}'`,
+        description: `${title}. ${today.taps}번 만에 깼어요.` + (friend ? ` 오늘의 숲 친구는 ${friend.name}${josa(friend.name, "이에요", "예요")}.` : ""),
         imageUrl: up.infos.original.url,
         imageWidth: cv.width,
         imageHeight: cv.height,
@@ -2648,6 +2854,7 @@ $("save-img").addEventListener("click", saveImage);
 $("copy-link").addEventListener("click", copyLink);
 $("share-kakao").addEventListener("click", kakaoShare);
 $("endless-start").addEventListener("click", enterEndless);
+$("dex-open").addEventListener("click", openDex);
 $("endless-again").addEventListener("click", startEndless);
 $("endless-exit").addEventListener("click", exitEndless);
 $("rank-form").addEventListener("submit", submitRank);
@@ -2789,7 +2996,7 @@ addEventListener("beforeinstallprompt", e => {
 // 안드로이드는 Chrome 으로 연다. 기본 브라우저가 삼성 인터넷이면 설치 창을 띄울 수 없고 다크모드에서 색을 뒤집는다.
 // 저장소가 브라우저마다 따로라 오늘 점괘·랭킹 아이디를 주소에 실어 같은 사람으로 이어지게 한다.
 // intent 주소는 # 뒤를 Intent 설정으로 쓰므로 값은 검색어로 싣는다.
-const CARRY_KEYS = [STORE_KEY, PLAYER_KEY, ENDLESS_KEY], PLANT_PARAM = "plant";
+const CARRY_KEYS = [STORE_KEY, PLAYER_KEY, ENDLESS_KEY, FRIENDS_KEY], PLANT_PARAM = "plant";
 const isAndroid = /Android/i.test(navigator.userAgent);
 function openOutside() {
   const carry = Object.fromEntries(CARRY_KEYS.map(k => [k, localStorage.getItem(k)]).filter(([, v]) => v));
@@ -3153,14 +3360,13 @@ backdropSize = `${innerWidth}x${innerHeight}`;
 drawBackdrop();
 document.querySelector(`meta[name="theme-color"][media*="${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"}"]`)
   ?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
-// 깬 뒤 새로고침해도 같은 도토리가 보이게 날짜와 기기로 모양을 고정한다.
-useAcorn(randomAcorn(seeded(daySeed(`${todayKey()}:${player().id}:shape`))));
-sizeAcorn();
-drawScene();
 const planting = takePlant();
 today = loadToday();
 acornType = today ? acornById(today.type) : FORTUNES[dayFortune()][0] === "천운" ? GOLDEN_ACORN : pick(ACORN_TYPES);
 acorn.classList.add(acornType.id);
+useAcorn(dayAcorn());
+sizeAcorn();
+drawScene();
 const lastRun = loadJson(ENDLESS_KEY);
 if (today && lastRun?.date === todayKey() && lastRun.open && lastRun.run) resumeEndless(lastRun.run);
 else if (today) showToday();

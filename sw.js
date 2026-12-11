@@ -1,8 +1,9 @@
 // 판을 바꾸면 VERSION 을 올려 옛 캐시를 지운다.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `dotori-${VERSION}`;
 const SHELL = [
   "./",
+  "friends.js",
   "manifest.webmanifest",
   "apple-touch-icon.png",
   "icon-192.png",
