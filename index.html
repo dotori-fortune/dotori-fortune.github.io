@@ -3176,7 +3176,7 @@ else {
 }
 if (planting) showPlant();
 
-if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator && isSecureContext && location.protocol !== "file:") navigator.serviceWorker.register("sw.js");
 
 </script>
 </body>
