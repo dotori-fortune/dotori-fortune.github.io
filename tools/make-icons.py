@@ -51,6 +51,8 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome")
     pg = b.new_page(color_scheme="light")
     pg.goto((ROOT / "index.html").as_uri())
+    # 계절 색과 판마다 바뀌는 모양을 빼고 기본 숲 색·똑바로 선 기본형으로 고정한다.
+    pg.evaluate("() => { delete document.documentElement.dataset.season; useAcorn(PLAIN_ACORN); }")
     for name, size, u in ICONS:
         url = pg.evaluate(JS, [size, u, GAP, LIFT])
         (ROOT / name).write_bytes(base64.b64decode(url.split(",", 1)[1]))

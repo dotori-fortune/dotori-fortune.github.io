@@ -157,7 +157,8 @@ JS = r"""async () => {
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome"); pg = b.new_page(color_scheme="light")
     pg.goto("file:///" + __import__("os").path.abspath(__import__("os").path.join(__import__("os").path.dirname(__file__), "..", "index.html")).replace("\\", "/") + "#reset"); pg.wait_for_timeout(800)
-    pg.evaluate("() => { acornType = ACORN_TYPES[1]; acorn.className = 'acorn plain'; }")
+    # 계절 색과 판마다 바뀌는 모양을 빼고 기본 숲 색·똑바로 선 기본형으로 고정한다.
+    pg.evaluate("() => { acornType = ACORN_TYPES[1]; acorn.className = 'acorn plain'; delete document.documentElement.dataset.season; useAcorn(PLAIN_ACORN); }")
     d = pg.evaluate(JS)
     open(sys.argv[1], "wb").write(base64.b64decode(d.split(",")[1]))
     b.close()

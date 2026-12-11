@@ -9,7 +9,7 @@
 <meta property="og:url" content="https://dotori-fortune.github.io/">
 <meta property="og:title" content="도토리 점괘">
 <meta property="og:description" content="하루 한 번, 도토리를 톡톡 깨서 오늘의 점괘를 받아요.">
-<meta property="og:image" content="https://dotori-fortune.github.io/og-6.png">
+<meta property="og:image" content="https://dotori-fortune.github.io/og-7.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,6 +29,10 @@
   })();
 </script>
 <style>
+/* 캔버스·data URI 가 읽을 때 color-mix 문자열이 아니라 실제 색값이 나오게 색으로 등록한다. */
+@property --cap-hi { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --acorn-light-mid { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --acorn-dark-mid { syntax: "<color>"; inherits: true; initial-value: transparent; }
   :root {
     --px: 4px;
     --bg: #D9E4C2;
@@ -422,6 +426,12 @@
   .acorn.hard { --acorn-light: #B98552; --acorn: #8F5B2E; --acorn-dark: #603C1C; }
   .acorn.stubborn { --acorn-light: #E0864A; --acorn: #B8532A; --acorn-dark: #7E3417; }
   .acorn.golden { --acorn-hi: var(--acorn-hi-gold); --acorn-light: #F9DA7A; --acorn: var(--crown); --acorn-dark: var(--gold-dark); }
+  /* 사이 색은 종류별 색을 따라가야 하므로 종류 클래스가 붙는 .acorn 에서도 다시 섞는다. */
+  :root, .acorn {
+    --cap-hi: color-mix(in srgb, var(--cap-light) 65%, var(--acorn-hi));
+    --acorn-light-mid: color-mix(in srgb, var(--acorn-light) 50%, var(--acorn));
+    --acorn-dark-mid: color-mix(in srgb, var(--acorn) 50%, var(--acorn-dark));
+  }
   /* 황금 도토리는 백 번에 한 번 나오므로 뒤에서 광선이 돌고 별이 반짝이게 한다. */
   .aura { z-index: 1; pointer-events: none; display: none; }
   .stage:has(.acorn.golden) .aura { display: block; }
@@ -830,9 +840,9 @@ const GAUGE_SPEEDUP = 0.2;
 const CRACK_ROWS = [null, [10, 14], [6, 18], [3, 21]];
 
 const COLORS = {
-  O: "--outline", S: "--stem",
-  C1: "--cap-light", C2: "--cap", C3: "--cap-dark",
-  H: "--acorn-hi", A1: "--acorn-light", A2: "--acorn", A3: "--acorn-dark", P: "--acorn-seat",
+  O: "--outline", S: "--stem", S1: "--cap",
+  C0: "--cap-hi", C1: "--cap-light", C2: "--cap", C3: "--cap-dark",
+  H: "--acorn-hi", A1: "--acorn-light", A12: "--acorn-light-mid", A2: "--acorn", A23: "--acorn-dark-mid", A3: "--acorn-dark", P: "--acorn-seat",
   I: "--acorn-inner",
 };
 
@@ -1043,39 +1053,155 @@ function withOutline(grid) {
   return out;
 }
 
-function capGrid() {
-  const g = emptyGrid();
-  g[1][10] = g[1][11] = g[2][10] = "S";
-  fillRows(g, [[3, 6, 13], [4, 3, 16], [5, 2, 17], [6, 1, 18], [7, 1, 18], [8, 1, 18], [9, 2, 17]], (x, y, s, e) => {
-    if (y === 9) return "C3";
-    if (y === 3) return x >= e - 1 ? "C2" : "C1";
-    if ((x + (y % 2) * 2) % 4 === 0) return "C3";
-    if (x >= e - 1) return "C3";
-    if (x <= s + 2 && y <= 6) return "C1";
-    return "C2";
-  });
+// 기본형은 똑바로 서서 몸통 끝만 lean 칸만큼 옆으로 휘고, 꼭지는 반대쪽으로 휜다.
+function straightAcorn(lean = 0) {
+  const g = emptyGrid(), cx = GRID_W / 2, H = GRID_H - 1;
+  const Rb = GRID_W / 2 - 2.5, Rc = GRID_W / 2 - 1.5;
+  // 꼭지가 맨 윗줄에 닿으면 외곽선이 잘리므로 한 줄 내려 그린다.
+  const capTop = Math.round(H * 0.125) + 1, capBot = Math.round(H * 0.42) + 1;
+  const bodyTop = capBot - 2, bodyBot = H - 1;
+  const L = norm([-0.5, -0.4, 0.77]);
+  const bodyHW = y => {
+    const t = (y + 0.5 - bodyTop) / (bodyBot - bodyTop);
+    if (t < 0.3) return Rb;
+    const u = (t - 0.3) / 0.7;
+    return Rb * Math.pow(Math.max(0, 1 - Math.pow(u, 2.6)), 0.55);
+  };
+  const bodyMidY = bodyTop + (bodyBot - bodyTop) * 0.4, bodyHH = (bodyBot - bodyTop) * 0.62;
+  const bodyCx = y => { const t = Math.min(1, Math.max(0, (y + 0.5 - bodyMidY) / (bodyBot - bodyMidY))); return cx + lean * t * t; };
+  for (let y = bodyTop; y < bodyBot; y++) {
+    const hw = bodyHW(y), bcx = bodyCx(y);
+    for (let x = 0; x < GRID_W; x++) {
+      const dx = x + 0.5 - bcx;
+      if (Math.abs(dx) > hw) continue;
+      const nx = dx / (Rb + 0.5), ny = (y + 0.5 - bodyMidY) / bodyHH;
+      const nz = Math.sqrt(Math.max(0.02, 1 - nx * nx - ny * ny * 0.6));
+      const d = dot(norm([nx, ny * 0.8, nz]), L);
+      let c = d > 0.86 ? "A1" : d > 0.7 ? "A12" : d > 0.45 ? "A2" : d > 0.2 ? "A23" : "A3";
+      const inner = x - Math.ceil(bcx - hw - 0.5);
+      if (ny > -0.6 && ny < 0.2 && (inner === 1 || (inner === 2 && ny > -0.4 && ny < 0.05))) c = "H";
+      if (Math.abs(dx) > hw - 1 && dx > 0 && ny > 0.15 && ny < 0.75) c = "A23";
+      g[y][x] = c;
+    }
+  }
+  for (let x = 0; x < GRID_W; x++) if (g[capBot + 1]?.[x]) g[capBot + 1][x] = g[capBot + 1][x] === "H" ? "A12" : "A3";
+  for (let y = capTop; y <= capBot; y++) {
+    const s = (capBot - 1 - y) / (capBot - 1 - capTop);
+    const hw = y >= capBot - 1 ? Rc : Rc * Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, s), 2.4)), 0.5);
+    const offset = (Math.floor((y - capTop) / 2) % 2) * 2;
+    for (let x = 0; x < GRID_W; x++) {
+      const dx = x + 0.5 - cx;
+      if (Math.abs(dx) > hw) continue;
+      const nx = dx / (Rc + 0.5), ny = -Math.max(0, s);
+      const d = dot(norm([nx, ny, Math.sqrt(Math.max(0.02, 1 - nx * nx - ny * ny))]), L);
+      let lv = d > 0.75 ? 1 : d > 0.45 ? 2 : 3;
+      const p = (x + offset) % 4, top = (y - capTop) % 2 === 0;
+      if (y < capBot - 1) {
+        if (!top && p !== 2) lv = Math.min(3, lv + 1);
+        else if (top && p === 2) lv = lv - 1;
+      } else if (y === capBot - 1) lv = Math.max(0, lv - 1);
+      else lv = Math.min(3, lv + 1);
+      g[y][x] = CAP_SHADES[lv];
+    }
+  }
+  const st = Math.round(cx) - 1, sd = lean > 0 ? -1 : 1;
+  [[0, 1], [0, 2], [sd, 3]].forEach(([ox, k]) => { g[capTop - k][st + ox] = "S1"; g[capTop - k][st + ox + 1] = "S"; });
   return withOutline(g);
 }
 
-function bodyGrid() {
+// 똑바로 선 윤곽(돔 모자 + 달걀 몸통)을 deg 만큼 돌려 칸마다 c(모자)·b(몸통)·t/s(꼭지)·.로 나눈다.
+// 모자와 몸통을 따로 줄마다 왼끝·오른끝만 재서 채우므로 둘 다 볼록한 이상 윤곽에 홈이나 혹이 생기지 않는다.
+function tiltedMask(p, deg) {
+  const cx = GRID_W / 2 + (p.nudge ?? 0) * -Math.sign(deg), cy = p.cy;
+  const a = deg * Math.PI / 180, s = Math.sin(a), c = Math.cos(a);
+  const vc = p.bTop + (p.bBot - p.bTop) * p.vc;
+  const egg = (u, v) => {
+    if (v < p.bTop || v > p.bBot) return false;
+    // 테 근처에서 몸통이 모자보다 넓으면 돌렸을 때 테 옆으로 한 칸 삐져나온다
+    if (v < p.cBot + 1.5 && Math.abs(u) > p.Rc - 0.6) return false;
+    const k = (v - vc) / (v < vc ? (vc - p.bTop) * p.aTop : p.bBot - vc);
+    return Math.abs(u) <= p.Rb * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(k), v < vc ? 2 : p.botExp)));
+  };
+  const cap = (u, v) => {
+    if (v < p.cTop || v > p.cBot) return false;
+    const lipTop = p.cBot - 2;
+    // 테 아래 모서리를 반지름 1로 둥글려 돌렸을 때 뾰족하게 튀지 않게 한다
+    if (v >= lipTop) { const d = Math.max(0, v - (p.cBot - 1)); return Math.abs(u) <= p.Rc - (1 - Math.sqrt(Math.max(0, 1 - d * d))); }
+    const k = (lipTop - v) / (lipTop - p.cTop);
+    return Math.abs(u) <= p.Rc * Math.sqrt(Math.max(0, 1 - k * k));
+  };
+  const inside = (shape, x, y) => { const dx = x - cx, dy = y - cy; return shape(dx * c + dy * s, -dx * s + dy * c + cy); };
+  const span = (shape, y) => {
+    let lo = Infinity, hi = -Infinity;
+    for (let x = 0; x <= GRID_W; x += 0.02) if (inside(shape, x, y + 0.5)) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    return lo > hi ? null : [Math.round(lo), Math.round(hi) - 1];
+  };
+  const rows = Array.from({ length: GRID_H }, () => Array(GRID_W).fill("."));
+  for (let y = 0; y < GRID_H; y++) for (const [shape, key] of [[egg, "b"], [cap, "c"]]) {
+    const r = span(shape, y);
+    if (r) for (let x = r[0]; x <= r[1]; x++) rows[y][x] = key;
+  }
+  // 꼭지는 모자 맨 윗칸에서 기운 쪽으로 휜다
+  const topY = rows.findIndex(r => r.includes("c"));
+  const xs = rows[topY].flatMap((k, x) => k === "c" ? [x] : []);
+  const sx = Math.round((xs[0] + xs.at(-1)) / 2), dir = deg >= 0 ? 1 : -1;
+  rows[topY - 1][sx] = "t"; rows[topY - 1][sx + 1] = "s"; rows[topY - 2][sx + dir] = "t"; rows[topY - 2][sx + dir + 1] = "s";
+  return rows;
+}
+
+// 칸 나눔 위에 명암·광택·모자 테·비늘을 칠한다. 돌린 뒤에 칠해야 테와 비늘 결이 계단에 깨지지 않는다.
+function paintMask(mask) {
+  const L = norm([-0.5, -0.45, 0.74]), at = (x, y) => mask[y]?.[x] ?? ".";
+  const rowSpan = (y, k) => [mask[y].indexOf(k), mask[y].lastIndexOf(k)];
+  const bodyRows = mask.flatMap((r, y) => r.includes("b") ? [y] : []);
+  const bTop = bodyRows[0], bBot = bodyRows.at(-1), bMid = bTop + (bBot - bTop) * 0.4, bHalf = (bBot - bTop) * 0.7;
   const g = emptyGrid();
-  const rows = [[9, 3, 16], [10, 2, 17], [11, 2, 17], [12, 2, 17], [13, 2, 17], [14, 2, 17], [15, 2, 17],
-                [16, 3, 16], [17, 4, 15], [18, 5, 14], [19, 6, 13], [20, 7, 12], [21, 8, 11]];
-  fillRows(g, rows, (x, y, s, e) => {
-    if (y >= 20) return "A3";
-    if (x === s + 1 && y >= 11 && y <= 15) return "H";
-    if (x === s + 2 && y === 12) return "H";
-    const u = (x - s) / (e - s);
-    if (u < 0.2) return "A1";
-    if (u < 0.7) return "A2";
-    return "A3";
-  });
+  for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) {
+    const k = at(x, y);
+    if (k === "t") g[y][x] = "S1";
+    else if (k === "s") g[y][x] = "S";
+    else if (k === "b") {
+      const [x0, x1] = rowSpan(y, "b"), mid = (x0 + x1 + 1) / 2, hw = (x1 - x0 + 1) / 2;
+      const nx = (x + 0.5 - mid) / (hw + 0.5), ny = (y + 0.5 - bMid) / bHalf;
+      const d = dot(norm([nx, ny * 0.7, Math.sqrt(Math.max(0.03, 1 - nx * nx - ny * ny * 0.5))]), L);
+      let c = d > 0.88 ? "A1" : d > 0.72 ? "A12" : d > 0.48 ? "A2" : d > 0.22 ? "A23" : "A3";
+      const inner = x - x0, t = (y - bTop) / (bBot - bTop);
+      if ((inner === 1 && t > 0.1 && t < 0.5) || (inner === 2 && t > 0.15 && t < 0.35)) c = "H";
+      if (at(x, y - 1) === "c") c = c === "H" || c === "A1" ? "A12" : "A3";
+      if (y === bBot || (y === bBot - 1 && at(x, y + 1) !== "b" && at(x - 1, y + 1) !== "b")) c = "A3";
+      g[y][x] = c;
+    } else if (k === "c") {
+      const [x0, x1] = rowSpan(y, "c"), mid = (x0 + x1 + 1) / 2, hw = (x1 - x0 + 1) / 2;
+      let top = y, bot = y;
+      while (at(x, top - 1) === "c") top--;
+      while (at(x, bot + 1) === "c") bot++;
+      const nx = (x + 0.5 - mid) / (hw + 0.5), ny = -(bot - y) / Math.max(1, bot - top + 1);
+      const d = dot(norm([nx, ny, Math.sqrt(Math.max(0.03, 1 - nx * nx - ny * ny))]), L);
+      let lv = d > 0.78 ? 1 : d > 0.45 ? 2 : 3;
+      if (y === bot) lv = Math.min(3, lv + 1);
+      else if (y === bot - 1) lv = Math.max(0, lv - 1);
+      else if ((x + y) % 4 === 0 || (x - y + 40) % 4 === 0) lv = Math.min(3, lv + 1);
+      else if ((x + y) % 4 === 2 && (x - y + 40) % 4 === 2 && lv > 1) lv -= 1;
+      g[y][x] = CAP_SHADES[lv];
+    }
+  }
   return withOutline(g);
 }
 
-function wholeGrid() {
-  const body = bodyGrid(), cap = capGrid();
-  return body.map((row, y) => row.map((c, x) => cap[y][x] && !(cap[y][x] === "O" && c && c !== "O") ? cap[y][x] : c));
+const CAP_SHADES = ["C0", "C1", "C2", "C3"];
+function norm(v) { const l = Math.hypot(...v); return v.map(a => a / l); }
+function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+
+// 판마다 셋 중 하나를 뽑고 기울기도 무작위로 준다. 범위는 칸 밖으로 넘치지 않는 데까지다.
+const ACORN_SHAPES = [
+  { lean: [0.7, 1.3] },
+  { tilt: [6, 12], p: { cTop: 2.6, cBot: 11.2, Rc: 8.8, Rb: 8.4, bTop: 8.5, bBot: 21.9, cy: 13, aTop: 1, vc: 0.5, botExp: 2.4, nudge: 0.5 } },
+  { tilt: [6, 16], p: { cTop: 4.2, cBot: 9.4, Rc: 6.8, Rb: 6, bTop: 7.4, bBot: 22.6, cy: 13, aTop: 1.2, vc: 0.36, botExp: 1.7 } },
+];
+function randomAcorn(rnd) {
+  const shape = ACORN_SHAPES[Math.floor(rnd() * ACORN_SHAPES.length)];
+  const side = rnd() < 0.5 ? -1 : 1, [lo, hi] = shape.lean ?? shape.tilt, amount = side * (lo + rnd() * (hi - lo));
+  return shape.lean ? straightAcorn(amount) : paintMask(tiltedMask(shape.p, amount));
 }
 
 const crackX = y => GRID_W / 2 - 1 + (Math.floor(y / 3) % 2);
@@ -1089,7 +1215,7 @@ function halfGrid(whole, left) {
     if (x === cx) { g[y][x] = "O"; return; }
     if (left ? x > cx : x < cx) return;
     const edge = x === (left ? cx - 1 : cx + 1);
-    g[y][x] = edge && c !== "O" ? (y >= 10 ? "I" : "C3") : c;
+    g[y][x] = edge && c !== "O" ? (c[0] === "A" || c === "H" ? "I" : "C3") : c;
   }));
   return g;
 }
@@ -1126,7 +1252,14 @@ function gridSvg(grid, cls) {
   return svg;
 }
 
-const WHOLE = wholeGrid();
+// 아이콘·설치 안내·심기 그림처럼 늘 같아야 하는 곳은 똑바로 선 기본형을 쓴다.
+const PLAIN_ACORN = straightAcorn();
+let WHOLE, HALF_LEFT, HALF_RIGHT;
+function useAcorn(grid) {
+  WHOLE = grid;
+  HALF_LEFT = halfGrid(grid, true); HALF_RIGHT = halfGrid(grid, false);
+}
+useAcorn(PLAIN_ACORN);
 
 /* ---------- 배경 ---------- */
 
@@ -1208,8 +1341,8 @@ function sizeAcorn() {
   SPRITE_W = GRID_W * CELL; SPRITE_H = GRID_H * CELL;
   acorn.style.width = `${SPRITE_W}px`; acorn.style.height = `${SPRITE_H}px`;
   wholeSvg = gridSvg(WHOLE, "whole");
-  leftSvg = gridSvg(halfGrid(WHOLE, true), "half left");
-  rightSvg = gridSvg(halfGrid(WHOLE, false), "half right");
+  leftSvg = gridSvg(HALF_LEFT, "half left");
+  rightSvg = gridSvg(HALF_RIGHT, "half right");
   crackSvg = svgEl(SPRITE_W, SPRITE_H, "crack");
   // 회전축을 격자 칸 경계에 둬야 누운 반쪽의 픽셀이 어긋나지 않는다.
   leftSvg.style.transformOrigin = `${PIVOT_L * CELL}px ${PIVOT_Y * CELL}px`;
@@ -1310,7 +1443,7 @@ function drawCrack(level) {
   crackSvg.replaceChildren();
   if (!level) return;
   const [from, to] = CRACK_ROWS[Math.min(level, CRACK_ROWS.length - 1)];
-  for (let y = from; y <= to; y++) addRect(crackSvg, crackX(y) * CELL, y * CELL, CELL, CELL, "var(--outline)");
+  for (let y = from; y <= to; y++) if (WHOLE[y][crackX(y)]) addRect(crackSvg, crackX(y) * CELL, y * CELL, CELL, CELL, "var(--outline)");
 }
 
 function layoutAcorn() {
@@ -1466,6 +1599,7 @@ async function crackGlow(stepMs = 110) {
   for (let k = 1; k <= 3; k++) {
     crackSvg.replaceChildren();
     for (let y = from; y <= to; y++) {
+      if (!WHOLE[y][crackX(y)]) continue;
       const x = crackX(y), beam = (y + k) % 3 === 0 ? k : 0;
       addRect(crackSvg, (x - beam) * CELL, y * CELL, (1 + 2 * beam) * CELL, CELL, "var(--acorn-hi)");
     }
@@ -1847,6 +1981,8 @@ function setAcornType(type) {
 
 function nextEndlessAcorn() {
   setAcornType(endlessType(endless.count));
+  useAcorn(randomAcorn(seeded(daySeed(`${endless.day}:${endless.count}:shape`))));
+  sizeAcorn();
   hp = 0;
   gauge.speed = acornType.speed;
 }
@@ -2054,7 +2190,7 @@ function setFavicon() {
   const css = getComputedStyle(document.documentElement);
   const pad = (GRID_H - GRID_W) / 2;
   let rects = "";
-  WHOLE.forEach((row, y) => row.forEach((c, x) => {
+  PLAIN_ACORN.forEach((row, y) => row.forEach((c, x) => {
     if (c) rects += `<rect x="${x + pad}" y="${y}" width="1" height="1" fill="${css.getPropertyValue(COLORS[c]).trim()}"/>`;
   }));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GRID_H} ${GRID_H}" shape-rendering="crispEdges">${rects}</svg>`;
@@ -2068,7 +2204,6 @@ function setFavicon() {
 /* ---------- 이미지 저장 ---------- */
 
 const CARD = { W: 1080, PAD: 72, CELL: 14, U: 8, BORDER: 6 };
-const HALF_LEFT = halfGrid(WHOLE, true), HALF_RIGHT = halfGrid(WHOLE, false);
 const $ = id => document.getElementById(id);
 
 function wrapLines(g, text, maxW) {
@@ -2541,7 +2676,7 @@ let installPrompt = null;
   const acorn = svgEl(GRID_W, GRID_H, "toast-icon");
   acorn.setAttribute("viewBox", `0 0 ${GRID_W} ${GRID_H}`);
   acorn.id = "install-icon";
-  WHOLE.forEach((row, y) => row.forEach((c, x) => { if (c) addRect(acorn, x, y, 1, 1, `var(${COLORS[c]})`); }));
+  PLAIN_ACORN.forEach((row, y) => row.forEach((c, x) => { if (c) addRect(acorn, x, y, 1, 1, `var(${COLORS[c]})`); }));
   $("install-icon").replaceWith(acorn);
 }
 // 토스트는 기기마다 최대 TOAST_DAYS 날만 띄우고, 닫거나 추가하면 다시 띄우지 않는다.
@@ -2682,11 +2817,11 @@ function renderPlant() {
   $("plant-go").hidden = planted;
 }
 function showPlant() {
-  const bottom = WHOLE.findLastIndex(row => row.some(Boolean));
+  const bottom = PLAIN_ACORN.findLastIndex(row => row.some(Boolean));
   const art = $("plant-art"), pad = 6, w = GRID_W + 2 * pad, soil = bottom - 4, h = bottom + 4;
   art.setAttribute("viewBox", `0 0 ${w} ${h}`);
   art.style.setProperty("--plant-w", w);
-  WHOLE.forEach((row, y) => row.forEach((c, x) => { if (c) addRect(art, x + pad, y, 1, 1, `var(${COLORS[c]})`); }));
+  PLAIN_ACORN.forEach((row, y) => row.forEach((c, x) => { if (c) addRect(art, x + pad, y, 1, 1, `var(${COLORS[c]})`); }));
   // 도토리 아랫부분을 흙 둔덕이 덮어 심긴 것처럼 보이게 한다. 윗줄일수록 좁다.
   [8, 5, 3, 1, 0, 0, 0, 0].forEach((inset, y) => {
     addRect(art, inset, soil + y, w - 2 * inset, 1, "var(--stem)");
@@ -3018,6 +3153,8 @@ backdropSize = `${innerWidth}x${innerHeight}`;
 drawBackdrop();
 document.querySelector(`meta[name="theme-color"][media*="${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"}"]`)
   ?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+// 깬 뒤 새로고침해도 같은 도토리가 보이게 날짜와 기기로 모양을 고정한다.
+useAcorn(randomAcorn(seeded(daySeed(`${todayKey()}:${player().id}:shape`))));
 sizeAcorn();
 drawScene();
 const planting = takePlant();
