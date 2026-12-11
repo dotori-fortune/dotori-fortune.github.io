@@ -3176,6 +3176,8 @@ else {
 }
 if (planting) showPlant();
 
+if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("sw.js");
+
 </script>
 </body>
 </html>
