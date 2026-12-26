@@ -5,25 +5,16 @@ const FRIENDS = [
   ["통통 도토리", "normal", "", "볕 잘 드는 가지에서 실컷 자랐어요", "chubby"],
   ["길쭉 도토리", "normal", "", "키 재기를 하면 늘 일등이에요", "slim"],
   ["청설모", "normal", "", "다람쥐랑 헷갈리면 귀 끝 털을 보세요", "redsquirrel"],
-  ["무당벌레", "normal", "", "점을 세어 보면 오늘 운이 보여요", "ladybug"],
   ["달팽이", "normal", "", "느려도 집은 꼭 챙겨 다녀요", "snail"],
   ["참새", "normal", "", "아침마다 동네 소문을 물어 와요", "sparrow"],
   ["버섯", "normal", "", "비 온 다음 날 쑥 올라와요", "mushroom"],
   ["들쥐", "normal", "", "도토리 껍질을 이불로 덮어요", "mouse"],
   ["두더지", "normal", "", "땅속 길을 다 외우고 있어요", "mole"],
-  ["애벌레", "normal", "", "다음에 만나면 다른 모습일지 몰라요", "caterpillar"],
-  ["개미", "normal", "", "자기보다 큰 부스러기를 날라요", "ant"],
-  ["쥐며느리", "normal", "", "건드리면 동그랗게 말려요", "pillbug"],
   ["박새", "normal", "", "넥타이를 매고 다니는 새예요", "greattit"],
   ["너구리", "normal", "", "밤에만 산책을 나가요", "raccoondog"],
-  ["도토리거위벌레", "normal", "", "도토리에 구멍을 낸 범인이에요", "weevil"],
   ["뱀", "normal", "", "겨울잠을 자고 봄에 기지개를 켜요", "snake"],
-  ["거미", "normal", "", "아침 이슬로 거미줄을 꾸며요", "spider"],
   ["딱따구리", "normal", "", "나무를 두드려 안부를 물어요", "woodpecker"],
-  ["사슴벌레", "normal", "", "집게로 악수를 청해요", "stagbeetle"],
   ["오소리", "normal", "", "굴을 방 열 개짜리로 파요", "badger"],
-  ["장수풍뎅이", "normal", "", "뿔이 무거워서 낮잠이 길어요", "rhinobeetle"],
-  ["귀뚜라미", "normal", "", "가을밤 내내 노래 연습을 해요", "cricket"],
   ["고슴도치", "rare", "", "가시는 세워도 마음은 동글해요", "hedgehog"],
   ["산토끼", "rare", "", "귀가 먼저 알아채요", "hare"],
   ["오목눈이", "rare", "", "솜뭉치처럼 생긴 새예요", "bushtit"],
@@ -216,10 +207,6 @@ const SPRITES = {
     frames: 2, beat: 2,
   },
   hedgehog: { draw: g => { nut(g, g.body); spikyCap(g, ["#9C7A4E", "#5E4528"]); face(g); } },
-  ladybug: {
-    draw: g => { nut(g, g.body); cap(g, RED_CAP, { dot: BASE.k, dots: [[5, 6], [6, 6], [13, 6], [14, 6], [9, 5], [10, 5], [3, 8], [16, 8]] }); face(g); },
-    post: ANTENNAE,
-  },
   snail: {
     draw: g => { shell(g, ["#F0C27A", "#D9A04E", "#9C6B2A"], 14.5, 7, 5.2); nut(g, g.body); cap(g, CAP, { scale: true }); face(g); },
     post: { 1: "....k..k", 2: "....k..k", 3: ".....k.k" },
@@ -327,22 +314,6 @@ const SPRITES = {
       face(g, { eyes: false, mouth: false });
     },
   },
-  caterpillar: {
-    draw: g => {
-      nut(g, g.body); cap(g, ["#B5DB7A", "#8CBF52", "#5E8B3C"], { dot: "#F2C14E", dots: [[5, 7], [9, 6], [10, 6], [14, 7]] });
-      paintCols(g, [7, 12], 4, 8, "#5E8B3C");
-      face(g);
-    },
-    post: { 0: ".......k....k", ...ANTENNAE },
-  },
-  ant: {
-    draw: g => { nut(g, g.body); cap(g, ["#7A3A2A", "#52241A", "#341510"], { dots: [[7, 6], [8, 5]] }); face(g); },
-    post: { 0: "....kk........kk", 1: "......k......k", 2: ".......k....k", 3: "........k..k", 12: "kk................kk", 14: "kk................kk", 16: ".kk..............kk" },
-  },
-  pillbug: {
-    draw: g => { nut(g, g.body); cap(g, SILVER); paintRows(g, [5, 7], SILVER[2]); face(g); },
-    post: { 2: "...k............k", 3: "....k..........k" },
-  },
   greattit: {
     draw: g => {
       stamp(g, WINGS(), { c: "#7E8A96" }); nut(g, g.body); cap(g, ["#3B3F46", "#24272C", "#14161A"]);
@@ -367,21 +338,6 @@ const SPRITES = {
       face(g, { shine: true, cheek: false, mouth: false });
     },
   },
-  weevil: {
-    draw: g => {
-      stamp(g, { 0: "..................2", 1: ".................2", 2: "................2", 3: "...............2", 4: "..............2" }, { 2: "#5A3420" });
-      nut(g, g.body); cap(g, ["#9A5A3A", "#7A4A30", "#4A2A18"], { scale: true });
-      stampOn(g, { 16: "............hh", 17: "............hh" }, { h: "#3A2014" });
-      face(g);
-    },
-  },
-
-  spider: {
-    draw: g => { nut(g, g.body); cap(g, ["#5E5070", "#423654", "#2A2038"], { scale: true }); stampOn(g, { 10: "........k..k" }); face(g); },
-    post: { 0: ".........k", 1: ".........k", 2: ".........k", 10: "kk................kk", 11: "k..................k", 12: "kk................kk", 13: "k..................k", 14: "kk................kk", 15: "k..................k", 16: ".kk..............kk", 17: ".k................k" },
-  },
-
-
   woodpecker: {
     draw: g => {
       stamp(g, WINGS(), { c: "#24272C" }); nut(g, g.body);
@@ -390,14 +346,6 @@ const SPRITES = {
       stampOn(g, { 14: "........bbbb", 15: ".........bb" }, { b: "#5A5148" });
       paintCols(g, [3, 4, 15, 16], 10, 19, "#2E3238"); paintRows(g, [19], "#D9443A");
       face(g, { mouth: false });
-    },
-  },
-  stagbeetle: {
-    draw: g => {
-      stamp(g, { 0: "....2..........2", 1: "...2............2", 2: "...22..........22", 3: "....2..........2", 4: ".....2........2" }, { 2: "#4A3424" });
-      nut(g, g.body); cap(g, ["#6A4E3A", "#4A3424", "#2E2016"], { dots: [[7, 6], [8, 5]] });
-      paintCols(g, [9, 10], 15, 19, "#2E1A10");
-      face(g);
     },
   },
   flyingsquirrel: {
@@ -483,14 +431,6 @@ const SPRITES = {
     post: { 0: "....kk........kk", 1: "......k......k", 2: ".......k....k", 3: "........k..k" },
     frames: 2, beat: 1,
   },
-  rhinobeetle: {
-    draw: g => {
-      stamp(g, { 0: "........2..2", 1: "........2222", 2: ".........22", 3: ".........22", 4: ".........22" }, { 2: "#6A3018" });
-      nut(g, g.body); cap(g, ["#8A4A2A", "#6A3018", "#3E1C0E"], { dots: [[6, 6], [7, 5]] });
-      paintCols(g, [9, 10], 15, 19, "#2E1408");
-      face(g);
-    },
-  },
   dragonfly: {
     draw: g => {
       stamp(g, g.frame ? { 7: ".99..............99", 8: "9889............9889", 9: "9889............9889", 10: ".99..............99" } : { 7: "999..............999", 8: "98899..........99889", 9: "98899..........99889", 10: "999..............999" }, CLEAR_WING);
@@ -500,15 +440,6 @@ const SPRITES = {
       face(g);
     },
     frames: 2, beat: 1,
-  },
-  cricket: {
-    draw: g => {
-      stamp(g, { 13: "..3..............3", 14: ".3.3............3.3", 15: "3...3..........3...3" }, { 3: "#33241A" });
-      nut(g, g.body); cap(g, ["#5A4430", "#3E2E20", "#2A1E14"], { scale: true });
-      stampOn(g, { 15: "....v..........v", 16: ".....v........v", 17: "......v......v", 18: ".......v....v" }, { v: "#C8A878" });
-      face(g);
-    },
-    post: { 0: "..k..............k", 1: "...k............k", 2: "....k..........k", 3: ".....k........k" },
   },
   crane: {
     draw: g => {
@@ -649,13 +580,12 @@ const SPRITES = {
 // 소개 한 줄에 맞춘 표정. 없으면 기본 점눈이다.
 const LOOKS = {
   leopardcat: { eyes: "big", shine: true }, waterdeer: { eyes: "big", mouth: "flat" }, boar: { eyes: "brow" },
-  squirrel: { mouth: "smile" }, redsquirrel: { eyes: "big", mouth: "teeth" }, hedgehog: { eyes: "happy", mouth: "grin" }, ladybug: { eyes: "wink", mouth: "smile" },
-  snail: { eyes: "sleepy", mouth: "smile" }, mushroom: { eyes: "happy" }, hare: { eyes: "big", mouth: "teeth", shine: true }, caterpillar: { eyes: "happy", mouth: "smile" },
-  ant: { mouth: "flat" }, pillbug: { eyes: "sleepy", mouth: "o" }, bushtit: { eyes: "big" }, weevil: { eyes: "wink", mouth: "tongue" },
-  snake: { eyes: "tall", mouth: "tongue" }, magpie: { eyes: "happy" }, fox: { eyes: "wink", mouth: "smile" }, stagbeetle: { shine: true, mouth: "flat" },
+  squirrel: { mouth: "smile" }, redsquirrel: { eyes: "big", mouth: "teeth" }, hedgehog: { eyes: "happy", mouth: "grin" }, 
+  snail: { eyes: "sleepy", mouth: "smile" }, mushroom: { eyes: "happy" }, hare: { eyes: "big", mouth: "teeth", shine: true }, 
+  snake: { eyes: "tall", mouth: "tongue" }, magpie: { eyes: "happy" }, fox: { eyes: "wink", mouth: "smile" }, 
   otter: { eyes: "line" }, roedeer: { eyes: "big", mouth: "o" }, bee: { eyes: "lash", mouth: "smile" }, butterfly: { eyes: "lash", mouth: "o" },
-  firefly: { shine: true, mouth: "smile" }, rhinobeetle: { eyes: "brow", mouth: "flat" }, dragonfly: { eyes: "happy", mouth: "open" },
-  snowrabbit: { mouth: "smile" }, cricket: { eyes: "line", mouth: "open" }, crane: { eyes: "big" }, bear: { mouth: "open" }, unicorn: { eyes: "happy", mouth: "smile" }, dragon: { eyes: "big", shine: true, mouth: "open" }, tiger: { eyes: "big", shine: true, mouth: "open" },
+  firefly: { shine: true, mouth: "smile" }, dragonfly: { eyes: "happy", mouth: "open" },
+  snowrabbit: { mouth: "smile" }, crane: { eyes: "big" }, bear: { mouth: "open" }, unicorn: { eyes: "happy", mouth: "smile" }, dragon: { eyes: "big", shine: true, mouth: "open" }, tiger: { eyes: "big", shine: true, mouth: "open" },
   mandarin: { eyes: "happy" }, kingfisher: { eyes: "tall", shine: true }, marten: { eyes: "wink", mouth: "smile" }, oriole: { shine: true },
   goldsquirrel: { eyes: "gem", iris: "#E0742E", mouth: "smile" }, whitedeer: { eyes: "gem", iris: "#3FB4F0", mouth: "dot" }, axolotl: { eyes: "gem", iris: "#C04E8C", mouth: "smile" },
 };

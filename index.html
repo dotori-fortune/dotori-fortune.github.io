@@ -1965,8 +1965,12 @@ function skillLabel(n) {
 
 /* ---------- 숲 친구 ---------- */
 
-// 등급을 먼저 뽑고 그 안에서 고르게 고른다. 유니크는 황금 도토리 날에만 나온다.
-const TIER_ODDS = { normal: 68, rare: 22, epic: 10 };
+// 그날 점괘로 친구 등급 비율을 고르고 그 안에서 고르게 고른다. 유니크는 황금 도토리 날에만 나온다.
+const TIER_ODDS = {
+  대길: { normal: 35, rare: 40, epic: 25 },
+  중길: { normal: 60, rare: 30, epic: 10 },
+  소길: { normal: 80, rare: 17, epic: 3 },
+};
 const FRIEND_SEASON = ["겨울", "겨울", "봄", "봄", "봄", "여름", "여름", "여름", "가을", "가을", "가을", "겨울"];
 const FRIENDS_KEY = "acorn-friends";
 
@@ -1975,7 +1979,7 @@ const josa = (word, withFinal, without) => { const n = word.charCodeAt(word.leng
 function pickTier(rnd) {
   if (isGolden()) return "unique";
   let r = rnd() * 100;
-  for (const [tier, odds] of Object.entries(TIER_ODDS)) if ((r -= odds) < 0) return tier;
+  for (const [tier, odds] of Object.entries(TIER_ODDS[FORTUNES[dayFortune()][0]] ?? TIER_ODDS.소길)) if ((r -= odds) < 0) return tier;
   return "normal";
 }
 
@@ -1986,10 +1990,12 @@ function pickFriend(rnd = Math.random) {
 }
 // 깨기 전 도토리가 이미 친구 모습이어야 하므로 미리 뽑아 두고, 새로 고쳐도 같은 친구가 나오게 저장한다.
 const COMING_KEY = "acorn-coming";
+// 목록에서 뺀 친구가 저장돼 있으면 새로 뽑는다.
+const isFriend = key => FF.FRIENDS.some(f => f[4] === key);
 function comingFriend() {
-  if (today?.friend) return today.friend;
+  if (isFriend(today?.friend)) return today.friend;
   const saved = loadJson(COMING_KEY);
-  if (saved?.date === todayKey()) return saved.key;
+  if (saved?.date === todayKey() && isFriend(saved.key)) return saved.key;
   const key = pickFriend();
   saveJson(COMING_KEY, { date: todayKey(), key });
   return key;
@@ -2053,7 +2059,7 @@ function openDex() {
 
 function showFriend() {
   // 친구가 생기기 전에 깬 날은 다시 열 때 한 번 뽑아 둔다.
-  if (!today.friend) { today.friend = comingFriend(); meetFriend(today.friend); saveToday(today); }
+  if (!isFriend(today.friend)) { today.friend = comingFriend(); meetFriend(today.friend); saveToday(today); }
   const f = todayFriend();
   friendSprite();
   placeFriend();
